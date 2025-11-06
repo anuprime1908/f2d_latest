@@ -1,0 +1,179 @@
+import 'package:flutter/material.dart';
+import 'package:farm2door_latest/authentication/auth_functions.dart';
+import 'package:farm2door_latest/authentication/login_form.dart';
+import 'package:farm2door_latest/reusables/functions.dart';
+import 'package:farm2door_latest/widgets/role_widget.dart';
+import 'package:farm2door_latest/reusables/final_vars.dart';
+import 'package:farm2door_latest/widgets/full_name_widget.dart';
+import 'package:farm2door_latest/widgets/email_widget.dart';
+import 'package:farm2door_latest/widgets/password_widget.dart';
+import 'package:farm2door_latest/widgets/phone_widget.dart';
+import 'package:farm2door_latest/farmer_home_page/areaproximity.dart';
+
+class SignupForm extends StatefulWidget {
+  const SignupForm({super.key});
+
+  @override
+  State<SignupForm> createState() => _Signupfarm2door_latesttate();
+}
+
+class _Signupfarm2door_latesttate extends State<SignupForm> {
+  double deliveryRadius = 1;
+  String selectedRole = "";
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Container(
+        height: double.infinity,
+        decoration: BoxDecoration(gradient: gradient),
+        child: SafeArea(
+          child: SingleChildScrollView(
+            child: Container(
+              padding: EdgeInsets.all(25),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(15),
+              ),
+              margin: EdgeInsets.only(top: 32, bottom: 50, left: 32, right: 32),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(height: 20),
+                  Text(
+                    "Sign Up",
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                  Row(
+                    children: [
+                      Text(
+                        "Already have an account? ",
+                        style: Theme.of(context).textTheme.bodyMedium,
+                      ),
+                      GestureDetector(
+                        onTap: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (context) {
+                                return LoginForm();
+                              },
+                            ),
+                          );
+                        },
+
+                        child: Text(
+                          "Log In",
+                          style: TextStyle(
+                            decoration: TextDecoration.underline,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  SizedBox(height: 40),
+                  Form(
+                    key: formKey,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        RoleWidget(
+                          selectedRole: selectedRole,
+                          onChanged: (value) {
+                            setState(() {
+                              selectedRole = value;
+                            });
+                          },
+                        ),
+
+                        SizedBox(height: 25),
+                        FullNameWidget(),
+                        SizedBox(height: 25),
+                        emailWidget(),
+                        SizedBox(height: 25),
+                        PhoneWidget(),
+                        SizedBox(height: 25),
+                        PasswordWidget(),
+                        SizedBox(height: 25),
+                        // AddressWidget(),
+                        // SizedBox(height: 25),
+                        if (selectedRole == "Farmer") ...[
+                          AreaProximityWidget(
+                            radius: deliveryRadius,
+                            onChanged: (value) {
+                              setState(() {
+                                deliveryRadius = value;
+                              });
+                            },
+                          ),
+                        ],
+
+                        Center(
+                          child: TextButton(
+                            onPressed: () async {
+                              if (!formKey.currentState!.validate()) {
+                                return;
+                              }
+                              try {
+                                bool isValid = true;
+                                isValid = await createUserWithEmailAndPassword(
+                                  email: emailController.text,
+                                  password: passwordController.text,
+                                  name: fullNameController.text,
+                                  phone: phoneController.text,
+                                  // address: addressController.text,
+                                  role: selectedRole.toLowerCase(),
+                                  context: context,
+                                  deliveryRadius: selectedRole == "Farmer"
+                                      ? deliveryRadius.toInt()
+                                      : null,
+                                );
+                                if(!isValid){
+                                  Navigator.pushReplacement(
+                                    // ignore: use_build_context_synchronously
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (context) => SignupForm(),
+                                    ),
+                                  );
+                                }
+                                
+                              } catch (e) {
+                                ScaffoldMessenger.of(
+                                  // ignore: use_build_context_synchronously
+                                  context,
+                                ).showSnackBar(errorBar(e.toString()));
+                              }
+
+                              // await storeUserDetails(
+                              //   name: fullNameController.text,
+                              //   role: selectedRole,
+                              //   password: passwordController.text,
+                              //   email: emailController.text,
+                              //   address: addressController.text,
+                              //   phone: int.parse(phoneController.text),
+                              // );
+                              // Navigator.of(context).push(
+                              //   MaterialPageRoute(
+                              //     builder: (context) {
+                              //       return CustomerHomePage();
+                              //     },
+                              //   ),
+                              // );
+                            },
+                            style: buttonStyle,
+                            child: Text("Sign Up", style: buttonTextStyle),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
